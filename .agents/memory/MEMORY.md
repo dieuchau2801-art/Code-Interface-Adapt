@@ -1,0 +1,2 @@
+- [LectAI analysis pipeline](lectai-analysis-pipeline.md) — deterministic scoring + rule-based advice; no LLM; Gemini upgrade path in advice-generator.ts
+- [LectAI project structure](lectai-project.md) — full-stack career counseling app; key file locations and architecture decisions

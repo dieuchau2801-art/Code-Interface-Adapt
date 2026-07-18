@@ -1,20 +1,23 @@
-// Export your models here. Add one export per file
-// export * from "./posts";
-//
-// Each model/table should ideally be split into different files.
-// Each model/table should define a Drizzle table, insert schema, and types:
-//
-//   import { pgTable, text, serial } from "drizzle-orm/pg-core";
-//   import { createInsertSchema } from "drizzle-zod";
-//   import { z } from "zod/v4";
-//
-//   export const postsTable = pgTable("posts", {
-//     id: serial("id").primaryKey(),
-//     title: text("title").notNull(),
-//   });
-//
-//   export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true });
-//   export type InsertPost = z.infer<typeof insertPostSchema>;
-//   export type Post = typeof postsTable.$inferSelect;
+import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
 
-export {}
+// ─── Feedback ─────────────────────────────────────────────────────────────────
+export const feedbackTable = pgTable("feedback", {
+  id: serial("id").primaryKey(),
+  user_name: text("user_name"),
+  rating: integer("rating").notNull(),
+  feedback: text("feedback"),
+  created_at: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertFeedbackSchema = createInsertSchema(feedbackTable).omit({ id: true, created_at: true });
+export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
+export type Feedback = typeof feedbackTable.$inferSelect;
+
+// ─── User Counter ─────────────────────────────────────────────────────────────
+// Single-row counter for total completed analyses (no personal data stored)
+export const userCounterTable = pgTable("user_counter", {
+  id: serial("id").primaryKey(),
+  total: integer("total").notNull().default(0),
+});

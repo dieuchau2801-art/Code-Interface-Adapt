@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: LectAI Career Analysis API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: analysis
+    description: Career analysis operations
+  - name: feedback
+    description: User feedback operations
+  - name: stats
+    description: Platform statistics
 paths:
   /healthz:
     get:
@@ -24,6 +30,70 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /analysis/analyze:
+    post:
+      operationId: analyzeCareer
+      tags: [analysis]
+      summary: Analyze career fit from interview data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalysisInput"
+      responses:
+        "200":
+          description: Analysis result with career recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /feedback:
+    post:
+      operationId: submitFeedback
+      tags: [feedback]
+      summary: Submit user feedback after analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackInput"
+      responses:
+        "201":
+          description: Feedback saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResponse"
+        "400":
+          description: Invalid feedback data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get platform statistics
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +104,294 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    # ─── Analysis Input ───────────────────────────────────────────────────────
+    AnalysisInput:
+      type: object
+      required:
+        - name
+        - age
+        - education
+        - interests
+        - skills
+        - salary
+        - workStyle
+      properties:
+        name:
+          type: string
+        age:
+          type: string
+          description: "Age group: '15–17 tuổi', '18–22 tuổi', '23–30 tuổi', '30+ tuổi'"
+        education:
+          type: string
+          enum: [thpt, trung_cap_cao_dang, dai_hoc, sau_dai_hoc]
+        interests:
+          type: array
+          items:
+            type: string
+        personalityProfile:
+          type: object
+          properties:
+            mbti:
+              type: string
+            hollandCode:
+              type: array
+              items:
+                type: string
+            bigFive:
+              type: object
+              properties:
+                openness:
+                  type: number
+                conscientiousness:
+                  type: number
+                extraversion:
+                  type: number
+                agreeableness:
+                  type: number
+                neuroticism:
+                  type: number
+            workValue:
+              type: array
+              items:
+                type: string
+        skills:
+          type: array
+          items:
+            type: string
+          description: "List of skills (no limit)"
+        skillVerifications:
+          type: object
+          additionalProperties:
+            type: string
+          description: "Map of skill name to verification answer"
+        salary:
+          type: integer
+          minimum: 1
+          maximum: 500
+          description: "Expected salary in million VND"
+        workStyle:
+          type: string
+          description: "Preferred work style (remote/office/hybrid)"
+        location:
+          type: string
+        workTime:
+          type: string
+        experiences:
+          type: object
+          properties:
+            activities:
+              type: array
+              items:
+                $ref: "#/components/schemas/ActivityEntry"
+            competitions:
+              type: array
+              items:
+                $ref: "#/components/schemas/CompetitionEntry"
+            certifications:
+              type: array
+              items:
+                $ref: "#/components/schemas/CertificationEntry"
+        goals:
+          type: string
+
+    ActivityEntry:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+        duration:
+          type: string
+        achievement:
+          type: string
+
+    CompetitionEntry:
+      type: object
+      properties:
+        name:
+          type: string
+        field:
+          type: string
+        result:
+          type: string
+        knowledgeGained:
+          type: string
+
+    CertificationEntry:
+      type: object
+      properties:
+        name:
+          type: string
+        issuer:
+          type: string
+        year:
+          type: string
+
+    # ─── Analysis Result ──────────────────────────────────────────────────────
+    AnalysisResult:
+      type: object
+      required:
+        - best_fit
+        - expansion
+        - challenge
+        - skillScores
+        - improvementPlan
+      properties:
+        best_fit:
+          $ref: "#/components/schemas/CareerGroup"
+        expansion:
+          $ref: "#/components/schemas/CareerGroup"
+        challenge:
+          $ref: "#/components/schemas/CareerGroup"
+        skillScores:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillScore"
+        improvementPlan:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImprovementItem"
+        summary:
+          type: string
+
+    CareerGroup:
+      type: object
+      required:
+        - groupName
+        - matchScore
+        - specificRoles
+        - fitReasons
+        - marketData
+        - skillGaps
+      properties:
+        groupName:
+          type: string
+        matchScore:
+          type: integer
+          description: "Match score 0-100"
+        matchStrength:
+          type: string
+          description: "Match strength label"
+        specificRoles:
+          type: array
+          items:
+            type: string
+        fitReasons:
+          type: array
+          items:
+            type: string
+        marketData:
+          $ref: "#/components/schemas/MarketData"
+        skillGaps:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillGap"
+
+    MarketData:
+      type: object
+      properties:
+        averageSalary:
+          type: string
+        growthRate:
+          type: string
+        demandLevel:
+          type: string
+        topEmployers:
+          type: array
+          items:
+            type: string
+
+    SkillGap:
+      type: object
+      properties:
+        skill:
+          type: string
+        currentLevel:
+          type: integer
+        requiredLevel:
+          type: integer
+        gap:
+          type: integer
+
+    SkillScore:
+      type: object
+      required:
+        - skillId
+        - score
+        - level
+      properties:
+        skillId:
+          type: string
+        skillName:
+          type: string
+        score:
+          type: integer
+          description: "Score 0-100"
+        level:
+          type: string
+          description: "Beginner / Intermediate / Advanced / Expert"
+        category:
+          type: string
+          description: "foundation or specialized"
+
+    ImprovementItem:
+      type: object
+      properties:
+        priority:
+          type: integer
+        skill:
+          type: string
+        method:
+          type: string
+        timeEstimate:
+          type: string
+        resources:
+          type: array
+          items:
+            type: string
+
+    # ─── Feedback ─────────────────────────────────────────────────────────────
+    FeedbackInput:
+      type: object
+      required:
+        - rating
+      properties:
+        userName:
+          type: ["string", "null"]
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: ["string", "null"]
+
+    FeedbackResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    # ─── Stats ────────────────────────────────────────────────────────────────
+    StatsResult:
+      type: object
+      required:
+        - totalUsers
+        - totalReviews
+      properties:
+        totalUsers:
+          type: integer
+        avgRating:
+          type: ["number", "null"]
+        totalReviews:
+          type: integer

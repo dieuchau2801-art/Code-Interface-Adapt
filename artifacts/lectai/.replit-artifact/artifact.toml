@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "LectAI"
+version = "1.0.0"
+id = "artifacts/lectai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18236
+
+[services.development]
+run = "pnpm --filter @workspace/lectai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lectai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/lectai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18236"
+BASE_PATH = "/"
